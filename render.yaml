@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pdf-voice-assistant
+    env: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: APP_ACCESS_PASSWORD
+        sync: false
