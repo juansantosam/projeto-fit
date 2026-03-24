@@ -25,6 +25,7 @@ Esta copia foi organizada para ficar independente de outros repositorios/projeto
 - Pasta: `C:\Users\admin\Documents\pdf_voice_assistant_standalone`
 - Git local proprio (sem remote configurado por padrao)
 - Arquivo de exemplo de ambiente: `.env.example`
+- Scripts de inicio que usam caminhos relativos (sem depender de outra pasta)
 
 ## Rodar local
 
@@ -65,6 +66,8 @@ Depois escolha o tema no seletor e converse normalmente.
 - Atalho desktop: `Assistente PDFs por Voz.lnk`
 
 Um clique sobe o servidor e abre o navegador.
+
+Observacao: `start_assistant.ps1` agora cria `.venv` e instala dependencias na primeira execucao, se necessario.
 
 ## Deixar online (Render)
 
