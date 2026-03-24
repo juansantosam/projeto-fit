@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Voice Assistant</title>
+  <style>
+    :root {
+      --bg: #0e1726;
+      --panel: #17253a;
+      --accent: #2dd4bf;
+      --text: #e5eefc;
+      --muted: #9fb3c8;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #1a2f4b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: color-mix(in srgb, var(--panel) 92%, black);
+      border: 1px solid #2a3f5e;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      background: #20324f;
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #06251f;
+      font-weight: 700;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #23060d;
+      font-weight: 700;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 260px;
+      border-radius: 10px;
+      border: 1px solid #355076;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #102038;
+    }
+
+    select,
+    input[type="file"] {
+      flex: 1;
+      min-width: 260px;
+      border-radius: 10px;
+      border: 1px solid #355076;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #102038;
+    }
+
+    .box {
+      border: 1px solid #2f4667;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #12233b;
+    }
+
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .status {
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .sources-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+
+    .sources-list li {
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .source-snippet {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 22px;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>PDF Voice Assistant</h1>
+    <p>Converse por voz com seus PDFs indexados no OpenAI Vector Store.</p>
+
+    <div id="status" class="status">Carregando configuracao...</div>
+
+    <div class="row">
+      <button id="startBtn" class="primary">Iniciar Gravacao</button>
+      <button id="stopBtn" class="danger" disabled>Parar e Perguntar</button>
+    </div>
+
+    <div class="row">
+      <select id="memorySelect"></select>
+      <button id="refreshMemoriesBtn">Atualizar Temas</button>
+      <button id="deleteMemoryBtn" class="danger">Excluir Tema Selecionado</button>
+    </div>
+
+    <div class="row">
+      <input id="textInput" type="text" placeholder="Ou digite sua pergunta..." />
+      <button id="askBtn">Perguntar por Texto</button>
+    </div>
+
+    <section class="box">
+      <div class="label">Criar nova memoria (tema)</div>
+      <div class="row">
+        <input id="memoryNameInput" type="text" placeholder="Ex: filosofia, vendas, juridico..." />
+      </div>
+      <div class="row">
+        <input id="memoryFilesInput" type="file" accept=".pdf,application/pdf" multiple />
+      </div>
+      <div class="row">
+        <button id="createMemoryBtn">Criar Memoria por Upload</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="label">Pergunta reconhecida</div>
+      <div id="questionText">-</div>
+    </section>
+
+    <section class="box">
+      <div class="label">Resposta</div>
+      <div id="answerText">-</div>
+    </section>
+
+    <section class="box">
+      <div class="label">Fontes citadas</div>
+      <ul id="sourcesList" class="sources-list">
+        <li>-</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
