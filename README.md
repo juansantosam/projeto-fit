@@ -52,6 +52,8 @@ Depois escolha o tema no seletor e converse normalmente.
 
 - `start_assistant.ps1`
 - `start_assistant.bat`
+- `start_public_link.ps1`
+- `start_public_link.bat`
 - Atalho desktop: `Assistente PDFs por Voz.lnk`
 
 Um clique sobe o servidor e abre o navegador.
