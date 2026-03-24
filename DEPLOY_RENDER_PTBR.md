@@ -7,7 +7,7 @@
 
 ## 2) Criar servico no Render
 
-1. Entre em https://render.com e faça login.
+1. Entre em https://render.com e faca login.
 2. Clique em `New` -> `Web Service`.
 3. Conecte sua conta GitHub e selecione o repositorio.
 4. Render vai detectar o `render.yaml`.
@@ -18,8 +18,9 @@
 No painel do servico, em `Environment`:
 
 1. Adicione `OPENAI_API_KEY` com sua chave atual.
-2. Opcional: `DEFAULT_MEMORY_ID` para forcar tema padrao.
-3. Clique em `Save Changes`.
+2. Recomendada: adicione `APP_ACCESS_PASSWORD` para proteger uso publico.
+3. Opcional: `DEFAULT_MEMORY_ID` para forcar tema padrao.
+4. Clique em `Save Changes`.
 
 ## 4) Fazer o primeiro deploy
 
@@ -29,8 +30,9 @@ No painel do servico, em `Environment`:
 
 ## 5) Teste rapido em producao
 
-1. Acesse `https://SUA-URL.onrender.com/api/config` e confirme `ok: true`.
-2. Abra a home e teste:
+1. Acesse `https://SUA-URL.onrender.com/api/health` e confirme `ok: true`.
+2. Acesse `https://SUA-URL.onrender.com/api/config` e confirme `ok: true`.
+3. Abra a home e teste:
    - Pergunta por texto
    - Pergunta por voz
    - Criacao de nova memoria por upload

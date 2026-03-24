@@ -17,6 +17,7 @@ let mediaRecorder = null;
 let mediaStream = null;
 let chunks = [];
 let currentMemories = [];
+let appPassword = localStorage.getItem("app_access_password") || "";
 
 function setStatus(text) {
   statusEl.textContent = text;
@@ -73,6 +74,37 @@ function selectedMemoryId() {
   return value.trim() || null;
 }
 
+function passwordHeaders(baseHeaders = {}) {
+  const headers = { ...baseHeaders };
+  if (appPassword) {
+    headers["X-App-Password"] = appPassword;
+  }
+  return headers;
+}
+
+function askPasswordFromUser() {
+  const value = window.prompt("Digite a senha de acesso do assistente:");
+  if (value === null) return false;
+  appPassword = value.trim();
+  localStorage.setItem("app_access_password", appPassword);
+  return true;
+}
+
+async function apiFetch(url, options = {}) {
+  const opts = { ...options };
+  opts.headers = passwordHeaders(options.headers || {});
+
+  let resp = await fetch(url, opts);
+  if (resp.status !== 401) return resp;
+
+  const provided = askPasswordFromUser();
+  if (!provided) return resp;
+
+  opts.headers = passwordHeaders(options.headers || {});
+  resp = await fetch(url, opts);
+  return resp;
+}
+
 function populateMemories(memories, defaultMemoryId) {
   currentMemories = Array.isArray(memories) ? memories : [];
   memorySelect.innerHTML = "";
@@ -110,7 +142,7 @@ function populateMemories(memories, defaultMemoryId) {
 
 async function loadMemories() {
   try {
-    const resp = await fetch("/api/memories");
+    const resp = await apiFetch("/api/memories");
     const data = await resp.json();
     if (!resp.ok) {
       throw new Error(data.detail || "Falha ao carregar memorias.");
@@ -135,7 +167,7 @@ async function askByText(question) {
   renderSources([]);
 
   try {
-    const resp = await fetch("/api/text-query", {
+    const resp = await apiFetch("/api/text-query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -176,7 +208,7 @@ async function askByVoice(blob) {
     const mem = selectedMemoryId();
     if (mem) formData.append("memory_id", mem);
 
-    const resp = await fetch("/api/voice-query", {
+    const resp = await apiFetch("/api/voice-query", {
       method: "POST",
       body: formData,
     });
@@ -225,7 +257,7 @@ async function createMemoryByUpload() {
       form.append("files", file, file.name);
     }
 
-    const resp = await fetch("/api/memories/upload", {
+    const resp = await apiFetch("/api/memories/upload", {
       method: "POST",
       body: form,
     });
@@ -263,7 +295,7 @@ async function deleteSelectedMemory() {
   setStatus(`Excluindo tema '${selectedLabel}'...`);
 
   try {
-    const resp = await fetch(`/api/memories/${encodeURIComponent(memoryId)}`, {
+    const resp = await apiFetch(`/api/memories/${encodeURIComponent(memoryId)}`, {
       method: "DELETE",
     });
     const data = await resp.json();

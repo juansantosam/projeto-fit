@@ -1,13 +1,13 @@
 # PDF Voice Assistant (OpenAI)
 
-Assistente por voz para conversar com PDFs, agora com suporte a **multiplas memorias por tema**.
+Assistente por voz para conversar com PDFs, agora com suporte a multiplas memorias por tema.
 
 Cada memoria = 1 vector store separado (ex.: `espiritismo`, `vendas`, `juridico`).
 
 ## Recursos
 
 - Voz -> transcricao -> busca em PDFs -> resposta em audio
-- Resposta com **fontes citadas** (arquivo + trecho)
+- Resposta com fontes citadas (arquivo + trecho)
 - Seletor de memoria (tema) na interface
 - Criacao de nova memoria por upload de PDFs na propria tela
 - Exclusao de memoria (com protecao da memoria principal)
@@ -65,13 +65,14 @@ Arquivos de deploy incluidos:
 
 Passos:
 
-1. Suba esta pasta para um repositório GitHub.
+1. Suba esta pasta para um repositorio GitHub.
 2. No Render, crie um `Web Service` a partir do repo.
-3. Use Docker (`render.yaml` já ajuda no setup).
+3. Use Docker (`render.yaml` ja ajuda no setup).
 4. Configure a env var `OPENAI_API_KEY`.
-5. Deploy.
+5. Recomendada: configure `APP_ACCESS_PASSWORD` para proteger acesso publico.
+6. Deploy.
 
-Depois o app fica online em uma URL pública do Render.
+Depois o app fica online em uma URL publica do Render.
 
 Guia detalhado:
 
@@ -80,6 +81,7 @@ Guia detalhado:
 ## Variaveis opcionais
 
 - `DEFAULT_MEMORY_ID` (forcar memoria padrao)
+- `APP_ACCESS_PASSWORD` (senha de acesso exigida nas APIs do app)
 - `OPENAI_TEXT_MODEL` (padrao: `gpt-4.1-mini`)
 - `OPENAI_STT_MODEL` (padrao: `gpt-4o-mini-transcribe`)
 - `OPENAI_TTS_MODEL` (padrao: `gpt-4o-mini-tts`)

@@ -19,6 +19,10 @@ if ([string]::IsNullOrWhiteSpace($apiKey)) {
 }
 
 $env:OPENAI_API_KEY = $apiKey
+$appPassword = [Environment]::GetEnvironmentVariable("APP_ACCESS_PASSWORD", "User")
+if (-not [string]::IsNullOrWhiteSpace($appPassword)) {
+    $env:APP_ACCESS_PASSWORD = $appPassword
+}
 
 # Encerra instancias antigas do mesmo app para evitar conflito de porta.
 Get-CimInstance Win32_Process |

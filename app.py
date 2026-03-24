@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
@@ -23,6 +23,7 @@ STT_MODEL = os.getenv("OPENAI_STT_MODEL", "gpt-4o-mini-transcribe")
 TTS_MODEL = os.getenv("OPENAI_TTS_MODEL", "gpt-4o-mini-tts")
 TTS_VOICE = os.getenv("OPENAI_TTS_VOICE", "alloy")
 DEFAULT_MEMORY_ID_ENV = os.getenv("DEFAULT_MEMORY_ID", "").strip()
+APP_ACCESS_PASSWORD = os.getenv("APP_ACCESS_PASSWORD", "").strip()
 
 SYSTEM_PROMPT = (
     "Voce e um assistente que responde perguntas usando apenas a base de PDFs indexada. "
@@ -42,6 +43,13 @@ class ExistingMemoryPayload(BaseModel):
     name: str
     vector_store_id: str
     memory_id: Optional[str] = None
+
+
+def require_api_password(header_password: Optional[str]) -> None:
+    if not APP_ACCESS_PASSWORD:
+        return
+    if (header_password or "").strip() != APP_ACCESS_PASSWORD:
+        raise HTTPException(status_code=401, detail="Senha de acesso invalida.")
 
 
 def get_client() -> OpenAI:
@@ -322,8 +330,14 @@ def root() -> HTMLResponse:
     return HTMLResponse(content=html)
 
 
+@app.get("/api/health")
+def api_health():
+    return {"ok": True}
+
+
 @app.get("/api/config")
-def api_config():
+def api_config(x_app_password: Optional[str] = Header(default=None, alias="X-App-Password")):
+    require_api_password(x_app_password)
     client = get_client()
     ensure_bootstrap_memory(client)
     memories = list_app_memories(client)
@@ -343,7 +357,8 @@ def api_config():
 
 
 @app.get("/api/memories")
-def api_memories():
+def api_memories(x_app_password: Optional[str] = Header(default=None, alias="X-App-Password")):
+    require_api_password(x_app_password)
     client = get_client()
     ensure_bootstrap_memory(client)
     memories = list_app_memories(client)
@@ -356,7 +371,11 @@ def api_memories():
 
 
 @app.delete("/api/memories/{memory_id}")
-def memory_delete(memory_id: str):
+def memory_delete(
+    memory_id: str,
+    x_app_password: Optional[str] = Header(default=None, alias="X-App-Password"),
+):
+    require_api_password(x_app_password)
     client = get_client()
     ensure_bootstrap_memory(client)
     memories = list_app_memories(client)
@@ -387,7 +406,11 @@ def memory_delete(memory_id: str):
 
 
 @app.post("/api/memories/from-existing")
-def memory_from_existing(payload: ExistingMemoryPayload):
+def memory_from_existing(
+    payload: ExistingMemoryPayload,
+    x_app_password: Optional[str] = Header(default=None, alias="X-App-Password"),
+):
+    require_api_password(x_app_password)
     client = get_client()
     memory_id = slugify(payload.memory_id or payload.name)
 
@@ -419,7 +442,9 @@ async def memory_upload(
     name: str = Form(...),
     memory_id: Optional[str] = Form(None),
     files: list[UploadFile] = File(...),
+    x_app_password: Optional[str] = Header(default=None, alias="X-App-Password"),
 ):
+    require_api_password(x_app_password)
     clean_name = name.strip()
     if not clean_name:
         raise HTTPException(status_code=400, detail="Nome da memoria e obrigatorio.")
@@ -481,7 +506,11 @@ async def memory_upload(
 
 
 @app.post("/api/text-query")
-def text_query(payload: TextQuery):
+def text_query(
+    payload: TextQuery,
+    x_app_password: Optional[str] = Header(default=None, alias="X-App-Password"),
+):
+    require_api_password(x_app_password)
     question = payload.question.strip()
     if not question:
         raise HTTPException(status_code=400, detail="Pergunta vazia.")
@@ -508,7 +537,9 @@ def text_query(payload: TextQuery):
 async def voice_query(
     audio: UploadFile = File(...),
     memory_id: Optional[str] = Form(None),
+    x_app_password: Optional[str] = Header(default=None, alias="X-App-Password"),
 ):
+    require_api_password(x_app_password)
     if not audio.filename:
         raise HTTPException(status_code=400, detail="Arquivo de audio ausente.")
 
